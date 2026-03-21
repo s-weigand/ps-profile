@@ -5,6 +5,8 @@ name: "Update pre-commit config"
 # If you don't want the PR to trigger the CI (NOT RECOMMENDED), comment out the GITHUB_TOKEN line.
 
 on:
+  schedule:
+    - cron: "0 7 * * 1" # At 07:00 on each Monday.
   workflow_dispatch:
 
 jobs:
@@ -15,6 +17,8 @@ jobs:
     steps:
       - name: Set up Python
         uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
       - uses: actions/cache@v5
         with:
           path: ~/.cache/pre-commit
