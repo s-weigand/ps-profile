@@ -1,0 +1,21 @@
+repos:
+  - repo: https://github.com/s-weigand/pre-commit_mirrors-PSScriptAnalyzer
+    rev: "1.25.0"
+    hooks:
+      - id: pwsh-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.2
+    hooks:
+      - id: codespell
+        types: [file]
+        args: [-L=GUD]

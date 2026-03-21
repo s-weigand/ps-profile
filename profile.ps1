@@ -7,75 +7,86 @@
 
 # PSReadLine - Enhanced command line editing
 # Install: Install-Module -Name PSReadLine -Scope CurrentUser -Force
-Import-Module PSReadLine
-
-Set-PSReadLineKeyHandler -Key Ctrl+RightArrow -Function ShellForwardWord
-Set-PSReadLineKeyHandler -Key Ctrl+LeftArrow -Function ShellBackwardWord
-Set-PSReadLineKeyHandler -Key Ctrl+Delete -Function ShellKillWord
-Set-PSReadLineKeyHandler -Key Ctrl+Backspace -Function ShellBackwardKillWord
-
-# Accept next suggestion word with Ctrl+RightArrow at end of line
-Set-PSReadLineKeyHandler -Key Ctrl+RightArrow `
-    -BriefDescription ForwardCharAndAcceptNextSuggestionWord `
-    -LongDescription "Move cursor one character to the right in the current editing line and accept the next word in suggestion when it's at the end of current editing line" `
-    -ScriptBlock {
-    param($Key, $Arg)
-
-    $Line = $Null
-    $Cursor = $Null
-    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$Line, [ref]$Cursor)
-
-    if ($Cursor -lt $Line.Length) {
-        [Microsoft.PowerShell.PSConsoleReadLine]::ForwardChar($Key, $Arg)
+$psReadLineCommand = Get-Command Set-PSReadLineKeyHandler -ErrorAction SilentlyContinue
+if (-not $psReadLineCommand) {
+    try {
+        Import-Module PSReadLine -ErrorAction Stop
     }
-    else {
-        [Microsoft.PowerShell.PSConsoleReadLine]::AcceptNextSuggestionWord($Key, $Arg)
+    catch {
     }
+
+    $psReadLineCommand = Get-Command Set-PSReadLineKeyHandler -ErrorAction SilentlyContinue
 }
 
-# F7 for history with Out-GridView
-Set-PSReadLineKeyHandler -Key F7 `
-    -BriefDescription History `
-    -LongDescription 'Show command history' `
-    -ScriptBlock {
-    $Pattern = $Null
-    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$Pattern, [ref]$Null)
-    if ($Pattern) {
-        $Pattern = [regex]::Escape($Pattern)
+if ($psReadLineCommand) {
+    Set-PSReadLineKeyHandler -Key Ctrl+RightArrow -Function ShellForwardWord
+    Set-PSReadLineKeyHandler -Key Ctrl+LeftArrow -Function ShellBackwardWord
+    Set-PSReadLineKeyHandler -Key Ctrl+Delete -Function ShellKillWord
+    Set-PSReadLineKeyHandler -Key Ctrl+Backspace -Function ShellBackwardKillWord
+
+    # Accept next suggestion word with Ctrl+RightArrow at end of line
+    Set-PSReadLineKeyHandler -Key Ctrl+RightArrow `
+        -BriefDescription ForwardCharAndAcceptNextSuggestionWord `
+        -LongDescription "Move cursor one character to the right in the current editing line and accept the next word in suggestion when it's at the end of current editing line" `
+        -ScriptBlock {
+        param($Key, $Arg)
+
+        $Line = $Null
+        $Cursor = $Null
+        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$Line, [ref]$Cursor)
+
+        if ($Cursor -lt $Line.Length) {
+            [Microsoft.PowerShell.PSConsoleReadLine]::ForwardChar($Key, $Arg)
+        }
+        else {
+            [Microsoft.PowerShell.PSConsoleReadLine]::AcceptNextSuggestionWord($Key, $Arg)
+        }
     }
 
-    $History = [System.Collections.ArrayList]@(
-        $Last = ''
-        $Lines = ''
-        foreach ($Line in [System.IO.File]::ReadLines((Get-PSReadLineOption).HistorySavePath)) {
-            if ($Line.EndsWith('`')) {
-                $Line = $Line.Substring(0, $Line.Length - 1)
-                $Lines = if ($Lines) {
-                    "$Lines`n$Line"
+    # F7 for history with Out-GridView
+    Set-PSReadLineKeyHandler -Key F7 `
+        -BriefDescription History `
+        -LongDescription 'Show command history' `
+        -ScriptBlock {
+        $Pattern = $Null
+        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$Pattern, [ref]$Null)
+        if ($Pattern) {
+            $Pattern = [regex]::Escape($Pattern)
+        }
+
+        $History = [System.Collections.ArrayList]@(
+            $Last = ''
+            $Lines = ''
+            foreach ($Line in [System.IO.File]::ReadLines((Get-PSReadLineOption).HistorySavePath)) {
+                if ($Line.EndsWith('`')) {
+                    $Line = $Line.Substring(0, $Line.Length - 1)
+                    $Lines = if ($Lines) {
+                        "$Lines`n$Line"
+                    }
+                    else {
+                        $Line
+                    }
+                    continue
                 }
-                else {
+
+                if ($Lines) {
+                    $Line = "$Lines`n$Line"
+                    $Lines = ''
+                }
+
+                if (($Line -cne $Last) -and (!$Pattern -or ($Line -match $Pattern))) {
+                    $Last = $Line
                     $Line
                 }
-                continue
             }
+        )
+        $History.Reverse()
 
-            if ($Lines) {
-                $Line = "$Lines`n$Line"
-                $Lines = ''
-            }
-
-            if (($Line -cne $Last) -and (!$Pattern -or ($Line -match $Pattern))) {
-                $Last = $Line
-                $Line
-            }
+        $Command = $History | Out-GridView -Title History -PassThru
+        if ($Command) {
+            [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
+            [Microsoft.PowerShell.PSConsoleReadLine]::Insert(($Command -join "`n"))
         }
-    )
-    $History.Reverse()
-
-    $Command = $History | Out-GridView -Title History -PassThru
-    if ($Command) {
-        [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
-        [Microsoft.PowerShell.PSConsoleReadLine]::Insert(($Command -join "`n"))
     }
 }
 
