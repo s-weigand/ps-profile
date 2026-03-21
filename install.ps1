@@ -81,7 +81,8 @@ $IsNonUpstream = ($RepoOwner -ne $UpstreamOwner) -or ($RepoName -ne $UpstreamNam
 if ($IsNonUpstream -and -not $Force) {
     try {
         $Confirmation = Read-Host "Continue? [Y/n]"
-    } catch {
+    }
+    catch {
         throw "Refusing to run non-interactively from a fork."
     }
     if ($Confirmation -and $Confirmation -notin @('y', 'yes', '')) {
@@ -132,7 +133,8 @@ try {
     Invoke-RestMethod "$RepoBase/themes/ohmy-posh-fast.omp.json" -OutFile $FastThemePath
     Write-Host "  ✓ themes/ohmy-posh-fast.omp.json" -ForegroundColor Green
     $FastThemeAvailable = $True
-} catch {
+}
+catch {
     # Not available on this branch — fast option won't be offered
 }
 
@@ -143,7 +145,8 @@ if ($FastThemeAvailable -and -not $Force) {
     Write-Host "  [2] Fast (branch name only — recommended if prompt feels slow)" -ForegroundColor White
     $GitPromptChoice = Read-Host "Choose [1]"
     $GitPromptStyle = if ($GitPromptChoice -eq '2') { 'fast' } else { 'full' }
-} else {
+}
+else {
     $GitPromptStyle = 'full'
 }
 Write-Host "  ✓ Git prompt: $GitPromptStyle" -ForegroundColor Green
@@ -190,7 +193,8 @@ $MissingFonts = $FontNames | Where-Object {
 
 if (-not $MissingFonts) {
     Write-Host "  ✓ MesloLGS NF fonts (already installed)" -ForegroundColor Gray
-} else {
+}
+else {
     $TempFontsFolder = Join-Path $TempDir 'fonts'
     if (-not (Test-Path $TempFontsFolder)) {
         New-Item -ItemType Directory -Path $TempFontsFolder -Force | Out-Null
@@ -204,7 +208,8 @@ if (-not $MissingFonts) {
         try {
             Invoke-WebRequest -Uri $FontUrl -OutFile $FontPath
             Write-Host "  ✓ Downloaded $FontName" -ForegroundColor Green
-        } catch {
+        }
+        catch {
             Write-Host "  ✗ Failed to download $FontName" -ForegroundColor Red
             continue
         }
@@ -218,7 +223,8 @@ if (-not $MissingFonts) {
         try {
             $Fonts.CopyHere($PSItem.FullName)
             Write-Host "  ✓ Installed $($PSItem.Name)" -ForegroundColor Green
-        } catch {
+        }
+        catch {
             Write-Host "  ✗ Failed to install $($PSItem.Name)" -ForegroundColor Red
         }
     }
@@ -250,11 +256,13 @@ if (Test-Path $TerminalSettingsPath) {
         }
         if (-not $TerminalSettings.profiles.defaults.font) {
             $TerminalSettings.profiles.defaults | Add-Member -MemberType NoteProperty -Name 'font' -Value ([PSCustomObject]@{ face = 'MesloLGS NF' }) -Force
-        } else {
+        }
+        else {
             # Font object exists, set or update the face property
             if ($TerminalSettings.profiles.defaults.font.PSObject.Properties.Name -contains 'face') {
                 $TerminalSettings.profiles.defaults.font.face = 'MesloLGS NF'
-            } else {
+            }
+            else {
                 $TerminalSettings.profiles.defaults.font | Add-Member -MemberType NoteProperty -Name 'face' -Value 'MesloLGS NF' -Force
             }
         }
@@ -277,18 +285,20 @@ if (Test-Path $TerminalSettingsPath) {
 
             # Add the unbound keybinding
             $TerminalSettings.actions = @($TerminalSettings.actions) + @([PSCustomObject]@{
-                command = $Null
-                keys    = 'alt+enter'
-            })
+                    command = $Null
+                    keys    = 'alt+enter'
+                })
         }
 
         # Save settings with proper formatting and depth
         $TerminalSettings | ConvertTo-Json -Depth 10 | Set-Content $TerminalSettingsPath -Encoding utf8
         Write-Host "  ✓ Windows Terminal font configured" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Host "  ✗ Failed to configure Windows Terminal font: $PSItem" -ForegroundColor Red
     }
-} else {
+}
+else {
     Write-Host "  ✓ Windows Terminal settings not found (will use default when available)" -ForegroundColor Gray
 }
 
@@ -319,17 +329,20 @@ if (Test-Path $VSCodeSettingsPath) {
         # Set the integrated terminal font
         if ($VSCodeSettings.PSObject.Properties.Name -contains 'terminal.integrated.fontFamily') {
             $VSCodeSettings.'terminal.integrated.fontFamily' = 'MesloLGS NF'
-        } else {
+        }
+        else {
             $VSCodeSettings | Add-Member -MemberType NoteProperty -Name 'terminal.integrated.fontFamily' -Value 'MesloLGS NF' -Force
         }
 
         # Save settings with proper formatting and depth
         $VSCodeSettings | ConvertTo-Json -Depth 10 | Set-Content $VSCodeSettingsPath -Encoding utf8
         Write-Host "  ✓ VS Code integrated terminal font configured" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Host "  ✗ Failed to configure VS Code font: $PSItem" -ForegroundColor Red
     }
-} else {
+}
+else {
     # Create new settings file with font configuration
     try {
         $VSCodeSettings = [PSCustomObject]@{
@@ -337,7 +350,8 @@ if (Test-Path $VSCodeSettingsPath) {
         }
         $VSCodeSettings | ConvertTo-Json -Depth 10 | Set-Content $VSCodeSettingsPath -Encoding utf8
         Write-Host "  ✓ Created VS Code settings with integrated terminal font configured" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Host "  ✗ Failed to create VS Code settings: $PSItem" -ForegroundColor Red
     }
 }
@@ -406,7 +420,8 @@ $RepoConfigPaths | ForEach-Object {
     try {
         $RepoConfigContent | Set-Content -Path $PSItem -Encoding utf8 -Force
         Write-Host "  ✓ Profile config: $($PSItem)" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Host "  ✗ Failed to write config: $($PSItem)" -ForegroundColor Red
     }
 }

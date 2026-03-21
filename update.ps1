@@ -62,7 +62,8 @@ $PersistedRepoConfig = $Null
 if ($ExistingConfigPath) {
     try {
         $PersistedRepoConfig = . $ExistingConfigPath
-    } catch {
+    }
+    catch {
         Write-Warning "Failed to load repo config from '$ExistingConfigPath': $($PSItem.Exception.Message)"
     }
 }
@@ -91,8 +92,8 @@ Write-Host "Downloading latest profile files..." -ForegroundColor Yellow
 $GitPromptStyle = if ($PersistedRepoConfig -and $PersistedRepoConfig.GitPromptStyle) { $PersistedRepoConfig.GitPromptStyle } else { 'full' }
 
 $FilesToDownload = @{
-    'profile.ps1' = "$RepoBase/profile.ps1"
-    'aliases.ps1' = "$RepoBase/aliases.ps1"
+    'profile.ps1'               = "$RepoBase/profile.ps1"
+    'aliases.ps1'               = "$RepoBase/aliases.ps1"
     'themes/ohmy-posh.omp.json' = "$RepoBase/themes/ohmy-posh.omp.json"
 }
 
@@ -114,7 +115,8 @@ if ($GitPromptStyle -eq 'fast') {
     try {
         Invoke-RestMethod "$RepoBase/themes/ohmy-posh-fast.omp.json" -OutFile $FastThemePath
         Write-Host "  ✓ themes/ohmy-posh-fast.omp.json" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         # Fast theme not available on this branch — fall back to full and persist the change
         Write-Host "  ⚠ Fast theme not available, falling back to full" -ForegroundColor Yellow
         $GitPromptStyle = 'full'
@@ -127,7 +129,8 @@ if ($GitPromptStyle -eq 'fast') {
                     New-Item -ItemType Directory -Path $ConfigDir -Force | Out-Null
                 }
                 $RepoConfigContent | Set-Content -Path $ConfigPath -Encoding utf8 -Force
-            } catch {
+            }
+            catch {
                 Write-Warning "Failed to update git prompt style in '$ConfigPath': $($PSItem.Exception.Message)"
             }
         }
@@ -225,20 +228,23 @@ if (Test-Path $TerminalSettingsPath) {
 
             # Add the unbound keybinding
             $TerminalSettings.actions = @($TerminalSettings.actions) + @([PSCustomObject]@{
-                command = $Null
-                keys    = 'alt+enter'
-            })
+                    command = $Null
+                    keys    = 'alt+enter'
+                })
 
             # Save settings with proper formatting and depth
             $TerminalSettings | ConvertTo-Json -Depth 10 | Set-Content $TerminalSettingsPath -Encoding utf8
             Write-Host "  ✓ Windows Terminal Alt+Enter keybinding disabled" -ForegroundColor Green
-        } else {
+        }
+        else {
             Write-Host "  ✓ Windows Terminal Alt+Enter keybinding already disabled" -ForegroundColor Gray
         }
-    } catch {
+    }
+    catch {
         Write-Host "  ✗ Failed to configure Windows Terminal keybindings: $PSItem" -ForegroundColor Red
     }
-} else {
+}
+else {
     Write-Host "  ✓ Windows Terminal settings not found" -ForegroundColor Gray
 }
 

@@ -24,7 +24,8 @@ function update-ps-profile {
             if ($RepoConfig -and $RepoConfig.Base) {
                 $RepoBase = ('' + $RepoConfig.Base).TrimEnd('/')
             }
-        } catch {
+        }
+        catch {
             Write-Warning "Failed to load profile repo config from '$RepoConfigPath': $($PSItem.Exception.Message)"
         }
     }
@@ -54,7 +55,8 @@ function br {
         $BrootArgs = @('--outcmd', $CmdFile.FullName) + $Args
         & broot @BrootArgs
         $ExitCode = $LASTEXITCODE
-    } catch {
+    }
+    catch {
         $ExitCode = 1
     }
 
@@ -62,7 +64,8 @@ function br {
         $Cmd = Get-Content $CmdFile
         Remove-Item $CmdFile
         if ($Cmd -ne $Null) { Invoke-Expression -Command $Cmd }
-    } else {
+    }
+    else {
         Remove-Item $CmdFile
         Write-Host "`n" # Newline to tidy up broot unexpected termination
         Write-Error "broot.exe exited with error code $ExitCode"
