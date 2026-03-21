@@ -1,1 +1,4 @@
 *.local.json
+
+# This for some reason  gets created by the pre-commit update workflow
+StartupProfileData-NonInteractive
