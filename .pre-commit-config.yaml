@@ -19,3 +19,13 @@ repos:
       - id: codespell
         types: [file]
         args: [-L=GUD]
+
+  - repo: https://github.com/pycontribs/mirrors-prettier
+    rev: "v3.6.2"
+    hooks:
+      - id: prettier
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: "v1.7.11"
+    hooks:
+      - id: actionlint
